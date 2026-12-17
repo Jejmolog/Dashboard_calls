@@ -1,0 +1,38 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Ушаковская · Исходящие звонки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9e7e1;color:#171614;font:1.42vw Arial,sans-serif;font-variant-numeric:tabular-nums;padding:2vh 2.6vw}header,footer,article,aside{display:flex;align-items:center;justify-content:space-between}header{height:7vh}header b{font-size:1.85vw;margin-right:auto}time{font-size:2.4vw;font-weight:bold;margin-left:2vw}section{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw;margin:1.7vh 0;height:19vh}article,main,aside{border-radius:1.45vw;background:#fcfbf8}article{padding:1.2vw 1.6vw;align-items:start;flex-direction:column;font-weight:bold}strong{font-size:min(5.3vw,9vh);line-height:1;letter-spacing:-.05em}article:first-child{background:#171614;color:white}article:nth-child(2){background:#bab3fa}article:nth-child(3),.green{background:#63cc82}article:nth-child(4),.orange{background:#ffa04e}main{height:61vh;overflow:hidden}table{width:100%;height:100%;border-collapse:collapse;text-align:right;table-layout:fixed}td,th{padding:0 1.5vw;border-bottom:1px solid #deddd7}th{font-size:1.18vw;background:#f4f3ef;height:6vh}td{font-weight:bold}td:first-child,th:first-child{text-align:left;width:36%}td:nth-child(2),td:nth-child(4){background:#00000005}small{display:inline-block;width:4.7vw;font-size:1vw;text-align:center;border-radius:.5vw;background:#dedbff;padding:.33vh;margin-right:1vw;vertical-align:middle}footer{height:5.6vh;font-size:1.04vw;color:#55534d}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:.35vw .7vw;border-radius:.5vw}button.on{background:#191816;color:white}th{cursor:pointer}aside{height:28vh;padding:2vw;font-size:2vw;flex-direction:column;align-items:start}aside b{font-size:2.4vw}.rank{display:grid;grid-template-columns:1fr 1fr;gap:2vh 1vw;background:none;height:61vh;align-content:center}i{font-style:normal;color:#68635e}
+article{padding:1.55vh 1.15vw;font-size:1.33vw}article:nth-child(3){background:#191817;color:white}article:nth-child(4){background:#78d697}article strong{font-size:min(4vw,7.2vh)}.line{display:flex;width:100%;align-items:center;justify-content:space-between}.line span{color:#86e69e;font-size:1.16vw;text-align:right}.detail{font-size:1.03vw;font-weight:500;white-space:nowrap}.detail em{color:#ffae66;font-style:normal}.bar{height:.64vh;background:#ffa04e;width:100%;border-radius:1vw;overflow:hidden}.bar div{background:#70d789;height:100%}td,th{padding:0 .9vw}td:first-child,th:first-child{width:29%}td:nth-child(4){background:transparent}td:nth-child(5){border-left:2px solid #deddd7;background:#00000005}td:nth-child(3),td:nth-child(6){background:#fff1df;color:#963e00}th{height:4vh;font-size:1.12vw}thead tr:first-child th:not(:first-child){text-align:center;background:#e1ddfa}thead tr:first-child th:last-child{background:#cff0d9}thead tr:nth-child(2) th:first-child{text-align:right}thead tr:nth-child(2) th:nth-child(2),thead tr:nth-child(2) th:nth-child(5){color:#963e00}footer{font-size:1vw}
+button:hover{background:#ccc;color:black}
+</style>
+<header><b id="heading">Ушаковская · Внешние исходящие</b><span id="dateText"></span><time id="clock"></time></header>
+<section id="cards"></section><main id="board"></main>
+<footer><span id="note">Демо · условные данные · ОС — сопровождение · АД — автоматизация документооборота</span><div><button onclick="setMode(0)">Демо · авто</button><button onclick="setMode(1)">Демо · таблица</button><button onclick="setMode(2)">Демо · утро ОС</button><button onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()">На весь экран</button></div></footer>
+<script>
+const rows=['Орлова Анна','Егоров Илья','Соколова Мария','Белов Артём','Крылова Вера','Волков Иван','Попов Максим','Миронова Ольга','Зайцев Денис','Громова Ирина','Лебедев Олег'].map((n,i)=>[n,[44,36,51,28,40,17,32,12,39,23,31][i],[101,89,145,73,114,42,90,35,108,66,79][i],[489,452,594,317,510,246,459,181,483,303,378][i],[1362,1221,1580,793,1427,690,1121,536,1394,854,984][i],i<8?'ОС':'АД'])
+rows.forEach((r,i)=>r.push([9,7,10,8,5,4,8,3,6,6,7][i],[101,94,112,65,123,55,104,39,92,72,81][i]))
+let mode=0,key=3,dir=-1
+function setMode(m){mode=m;draw()}
+function sortBy(k){dir=k===key?-dir:k?-1:1;key=k;draw()}
+function draw(){
+let now=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Moscow'})),prev=new Date(now)
+do{prev.setDate(prev.getDate()-1)}while([0,6].includes(prev.getDay()))
+let day=prev.toLocaleDateString('ru',{day:'numeric',month:'long'}),month=now.toLocaleDateString('ru',{month:'long'})
+dateText.textContent=now.toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})
+clock.textContent=now.toTimeString().slice(0,5)
+let morning=mode===2||(!mode&&now.getHours()===9)
+let list=morning?rows.filter(r=>r[5]==='ОС'):rows.slice()
+function total(k){return list.reduce((s,r)=>s+r[k],0)}
+function pair(label,k,m){
+const n=total(k),miss=total(m),ok=n-miss,p=n?100*ok/n:0
+return `<article>${label} · звонки<div class="line"><strong>${n.toLocaleString('ru')}</strong><span>Дозвон<br>${n?p.toFixed(1).replace('.',',')+'%':'—'}</span></div><div class="bar"><div style="width:${p}%"></div></div><div class="detail">${ok.toLocaleString('ru')} с ответом　<em>${miss.toLocaleString('ru')} без ответа</em></div></article><article>${label} · мин в диалоге<strong>${total(k+1).toLocaleString('ru')}</strong><div class="detail">${morning?'Отдел сопровождения':'Оба отдела'}</div></article>`
+}
+cards.innerHTML=pair(day,1,6)+pair(month,3,7)
+board.className=morning?'rank':''
+if(morning){list.sort((a,b)=>b[1]-a[1]);board.innerHTML=[0,7,1,6].map((k,i)=>'<aside class="'+(i%2?'orange':'green')+'"><span>ОС · '+day+' · '+(i%2?'БОТ':'ТОП')+' '+(1+(i>>1))+'</span><b>'+list[k][0]+'</b><div><strong>'+list[k][1]+'</strong> звонков · '+list[k][2]+' мин</div></aside>').join('')}
+else{list.sort((a,b)=>dir*(key?a[key]-b[key]:a[0].localeCompare(b[0],'ru')))
+const cols=[1,6,2,3,7,4]
+function head(k,h,attr=''){return '<th '+attr+' onclick="sortBy('+k+')">'+h+(key===k?(dir<0?' ↓':' ↑'):'')+'</th>'}
+board.innerHTML='<table><thead><tr>'+head(0,'Сотрудник','rowspan="2"')+'<th colspan="3">'+day+'</th><th colspan="3">'+month+' · с начала месяца</th></tr><tr>'+cols.map((k,i)=>head(k,['Звонки','Без ответа','Минуты'][i%3])).join('')+'</tr></thead><tbody>'+list.map(r=>'<tr><td><small '+(r[5]==='АД'?'class="green"':'')+'>'+r[5]+'</small>'+r[0]+'</td>'+cols.map(k=>'<td>'+r[k].toLocaleString('ru')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+document.querySelectorAll('button').forEach((b,i)=>b.className=i===mode?'on':'')
+}draw();setInterval(draw,10000)
+</script></html>
